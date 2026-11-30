@@ -1,16 +1,19 @@
 {
   "name": "gbit-browser",
-  "version": "0.2.0",
-  "description": "Navegador desktop experimental para estudantes e desenvolvedores",
+  "version": "0.3.0",
+  "description": "Navegador desktop e web com central de TV online M3U/M3U8",
   "main": "src/main.js",
-  "author": "Gislaine Cristina Lopes Fernandes",
+  "author": "Gislaine Cristina Lopes",
   "license": "MIT",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win nsis",
     "dist:linux": "electron-builder --linux AppImage",
-    "dist:mac": "electron-builder --mac dmg"
+    "dist:mac": "electron-builder --mac dmg",
+    "dev:web": "npx serve web -l 5173"
   },
   "devDependencies": {
     "electron": "45.5.0",
@@ -19,11 +22,33 @@
   "build": {
     "appId": "dev.gbit.browser",
     "productName": "GBit Browser",
-    "directories": { "output": "dist" },
-    "files": ["src/**/*", "package.json"],
-    "win": { "target": ["nsis"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "linux": { "target": ["AppImage"], "category": "Network;WebBrowser;" },
-    "mac": { "target": ["dmg"] }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "shared/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Network;WebBrowser;"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    }
   }
 }

@@ -548,6 +548,24 @@
       cursor: pointer;
     }
 
+
+    /* Central TV Online */
+    .tv-launch{background:linear-gradient(135deg,#0f766e,#2563eb)!important;color:#fff!important;font-weight:700!important;border-radius:999px!important;padding:8px 13px!important;box-shadow:0 5px 18px #2563eb25}
+    .tv-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#07101f;color:#eaf2ff;padding:22px;overflow:auto}
+    .tv-overlay.open{display:block}
+    .tv-shell{max-width:1440px;margin:0 auto}
+    .tv-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .tv-brand{display:flex;align-items:center;gap:12px}.tv-brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#19d3c5,#4388ff);display:grid;place-items:center;color:#07101f;font-weight:900;font-size:18px}
+    .tv-head h2{font:700 23px 'Space Grotesk';margin:0}.tv-head p{font-size:12px;color:#8fa3bf;margin-top:3px}
+    .tv-close{border:1px solid #2b3d57;background:#142238;color:#dce9fb;border-radius:10px;padding:10px 14px}
+    .tv-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:16px}
+    .tv-panel{background:#101c30;border:1px solid #263954;border-radius:16px;padding:15px;min-width:0}
+    .tv-video-wrap{background:#02050b;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+    .tv-video-wrap video{width:100%;height:100%;max-height:70vh;object-fit:contain;background:#000}
+    .tv-now{font-weight:700;margin:12px 0 3px}.tv-status{font-size:12px;color:#91a6c2;min-height:18px}.tv-status[data-kind="error"]{color:#fca5a5}.tv-status[data-kind="success"]{color:#5eead4}
+    .tv-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tv-controls input{flex:1;min-width:180px;background:#0a1425;border:1px solid #30435f;border-radius:9px;color:#eef5ff;padding:10px;outline:none}.tv-action{border:1px solid #30435f;background:#1a2b45;color:#eaf2ff;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:700}.tv-action.primary{background:#19c6b8;border-color:#19c6b8;color:#06201f}.tv-file-label{display:inline-flex;align-items:center;cursor:pointer}.tv-file-label input{display:none}
+    .tv-side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.tv-side-head h3{font:600 16px 'Space Grotesk'}.tv-side-head small{color:#8fa3bf}.tv-channel-list{height:min(62vh,650px);overflow:auto;display:grid;gap:6px}.tv-channel{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #263954;background:#0c1729;color:#eaf2ff;border-radius:10px;padding:8px;cursor:pointer}.tv-channel:hover,.tv-channel.playing{border-color:#19c6b8;background:#12263a}.tv-channel-logo{width:34px;height:34px;border-radius:8px;background:#1c2b40;display:grid;place-items:center;overflow:hidden;color:#56d7ce;flex:none}.tv-channel-logo img{width:100%;height:100%;object-fit:contain}.tv-channel-copy{min-width:0;flex:1}.tv-channel-copy b,.tv-channel-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tv-channel-copy b{font-size:12px}.tv-channel-copy small{font-size:10px;color:#8fa3bf;margin-top:3px}.tv-fav{color:#fbbf24;font-size:18px;padding:3px}.tv-empty{color:#90a4c0;text-align:center;padding:28px 12px;font-size:12px;line-height:1.6}
+    @media(max-width:850px){.tv-layout{grid-template-columns:1fr}.tv-channel-list{height:260px}.tv-overlay{padding:12px}.tv-head h2{font-size:19px}}
     .reader-mode .news-card img { display: none; }
     .reader-mode .home { max-width: 780px; }
 
@@ -576,6 +594,7 @@
       <button class="go" onclick="navigateAddr()">Ir</button>
     </div>
 
+    <button class="act-btn tv-launch" onclick="openTV()">▶ TV ONLINE</button>
     <button class="act-btn" onclick="toggleAI()">🤖 IA</button>
     <button class="act-btn" onclick="toggleReader()">📖 Leitor</button>
     <button class="act-btn" title="Notas" onclick="openNotes()">📝</button>
@@ -586,6 +605,23 @@
   </div>
 
   <main class="content" id="content"></main>
+
+  <!-- GBit TV Online -->
+  <section class="tv-overlay" id="tvOverlay" aria-label="GBit TV Online">
+    <div class="tv-shell">
+      <div class="tv-head"><div class="tv-brand"><div class="tv-brand-mark">▶</div><div><h2>GBit TV Online</h2><p>Central de streaming • playlists M3U e M3U8</p></div></div><button class="tv-close" id="tvClose">✕ Fechar TV</button></div>
+      <div class="tv-layout">
+        <section class="tv-panel">
+          <div class="tv-video-wrap"><video id="tvVideo" controls playsinline></video></div>
+          <div class="tv-now" id="tvNowPlaying">Selecione um canal para começar</div><div class="tv-status" id="tvStatus">Importe uma playlist ou cole um link M3U8.</div>
+          <div class="tv-controls"><label class="tv-action primary tv-file-label">＋ Arquivo M3U<input id="tvFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain"></label><input id="tvPlaylistUrl" type="url" placeholder="URL da playlist M3U"><button class="tv-action" id="tvLoadUrl">Carregar URL</button><button class="tv-action" id="tvFullscreen">Tela cheia</button></div>
+          <div class="tv-controls"><input id="tvDirectUrl" type="url" placeholder="Link direto de transmissão .m3u8"><button class="tv-action primary" id="tvDirectPlay">Reproduzir link</button></div>
+          <small style="color:#8196b3;line-height:1.6">Use playlists e transmissões que você tenha autorização para acessar. URLs remotas podem exigir suporte a CORS.</small>
+        </section>
+        <aside class="tv-panel"><div class="tv-side-head"><h3>Canais</h3><small><span id="tvChannelCount">0</span> canais</small></div><input id="tvSearch" class="tv-controls" style="width:100%;background:#0a1425;border:1px solid #30435f;border-radius:9px;color:#eef5ff;padding:10px;margin-bottom:10px" placeholder="Buscar canal ou categoria"><div class="tv-channel-list" id="tvChannels"><div class="tv-empty">Sua lista de canais aparecerá aqui depois que você importar uma playlist.</div></div><button class="tv-action" id="tvClear" style="margin-top:10px">Limpar playlist</button></aside>
+      </div>
+    </div>
+  </section>
 
   <!-- GBit IA -->
   <aside class="ai-panel" id="aiPanel">
@@ -636,6 +672,8 @@
     <textarea id="notesArea" class="dlg-input" style="min-height:150px;resize:vertical" placeholder="Anotações..." oninput="localStorage.setItem('gbit-notes',this.value)"></textarea>
   </dialog>
 
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <script src="tv.js"></script>
   <script>
     let tabs = [];
     let activeId = 0;
@@ -957,6 +995,15 @@
         loadHomeData();
       }
     }
+
+    function openTV() {
+      window.gbitBrowser?.activateNativeTab(null);
+      window.GBitTV?.open();
+    }
+    window.addEventListener('gbit-tv-close', () => {
+      window.gbitBrowser?.activateNativeTab(activeId);
+      updateNativeContentBounds();
+    });
 
     function toggleAI() {
       const p = document.getElementById('aiPanel');
