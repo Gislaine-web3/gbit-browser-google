@@ -1,53 +1,220 @@
-# GBit Browser — protótipo desktop
+<p align="center">
+  <img src="assets/browser.png" alt="GITML — navegador com tv" width="960">
+</p>
 
-Aplicativo experimental para Windows, macOS e Linux, feito com Electron/Chromium. A janela oferece abas, endereços e busca Google; a nova guia reúne pesquisa e notícias recentes. Inclui atalhos para sites de desenvolvimento, acesso compacto ao GBit Shell/GITML, bloco de notas local e calculadora.
 
-## Executar o projeto
 
-1. Instale Node.js 22.12.0 ou mais recente (inclui npm).
-2. Extraia o ZIP e abra a pasta `gbit-browser-fixed` no terminal.
-3. Rode:
+🌐 GBit Browser 0.3.0
+
+<p align="center">
+  <strong>GBit Browser — Navegue. Descubra. Conecte.</strong>
+</p>
+
+<p align="center">
+  Um navegador moderno com experiência Desktop e Web Edition, pesquisa na internet, produtividade e central integrada de TV Online.
+</p>
+
+<p align="center">
+  ![Version](https://img.shields.io/badge/version-0.3.0-blue)
+  ![Electron](https://img.shields.io/badge/Electron-45-47848F)
+  ![Node](https://img.shields.io/badge/Node.js-22%2B-green)
+  ![License](https://img.shields.io/badge/license-MIT-brightgreen)
+</p>
+
+## ✨ Sobre o projeto
+
+O **GBit Browser** é um navegador experimental desenvolvido para oferecer uma experiência digital prática, moderna e integrada.
+
+O projeto possui duas edições:
+
+- **Desktop Edition:** aplicativo para Windows, Linux e macOS, desenvolvido com Electron e Chromium.
+- **Web Edition:** versão acessível pelo navegador, preparada para publicação na Vercel.
+
+Além da navegação e pesquisa, o GBit Browser possui uma central de TV Online compatível com playlists M3U e transmissões HLS M3U8.
+
+## 🚀 Funcionalidades
+
+### Navegação Desktop
+
+- Navegação em múltiplas abas.
+- Pesquisa integrada ao Google.
+- Abertura de sites pelo endereço.
+- Atalhos para serviços e ferramentas.
+- GBit IA e modo leitor.
+- Bloco de notas local.
+- Calculadora.
+- Informações de clima e cotações.
+- Manchetes de notícias via RSS.
+
+### 📺 GBit TV Online
+
+Central de reprodução de conteúdo por streaming.
+
+- Importação de arquivos `.m3u`.
+- Suporte a links `.m3u8`.
+- Reprodução de streams HLS.
+- Busca de canais.
+- Categorias de canais.
+- Favoritos.
+- Reprodução em tela cheia.
+- Player integrado.
+
+**Importante:** o GBit Browser não fornece listas de canais. Utilize somente playlists e transmissões que você tenha autorização para acessar.
+
+### 🌐 Web Edition
+
+A versão web oferece:
+
+- Página inicial moderna.
+- Pesquisa na internet.
+- Atalhos para sites.
+- Favoritos locais.
+- Central de TV Online.
+- Reprodução de playlists M3U e M3U8.
+
+A versão Web Edition abre os sites externos em novas abas do navegador. A navegação nativa em múltiplas abas do Electron é exclusiva da Desktop Edition.
+
+## 🛠️ Tecnologias
+
+- Electron
+- Chromium
+- JavaScript
+- HTML5
+- CSS3
+- Hls.js
+- Node.js
+- RSS / Google Notícias
+- Vercel
+
+## 📦 Instalação
+
+### Requisitos
+
+- Node.js 22.12 ou superior.
+- npm.
+- Windows, Linux ou macOS.
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/Gislaine-web3/gbit-browser-google.git
+```
+
+Entre na pasta:
+
+```bash
+cd gbit-browser-google
+```
+
+Instale as dependências:
 
 ```bash
 npm install
+```
+
+Inicie o navegador:
+
+```bash
 npm start
 ```
 
-A primeira instalação baixa o Electron 45.5.0; é necessária conexão à internet. As notícias usam o feed RSS público do Google Notícias Brasil e precisam de conexão para carregar/atualizar.
+## 🖥️ Gerar instalador Desktop
 
-## Gerar instalador
-
-Para gerar um instalador Windows (`.exe`), execute em um computador Windows:
+Para gerar o instalador do Windows:
 
 ```bash
-npm install
 npm run dist:win
 ```
 
-O resultado vai para `dist/`. Depois de instalado, o aplicativo abre pelo atalho. Alvos adicionais: `npm run dist:linux` no Linux e `npm run dist:mac` no macOS. Assinatura, atualização automática e testes de distribuição ainda precisam ser planejados.
+O instalador será criado na pasta:
 
-## Recursos nesta versão
+```text
+dist/
+```
 
-- Nova guia única do próprio aplicativo, sem segunda página sobreposta.
-- Pesquisa no Google e navegação em abas Chromium.
-- Feed de manchetes recentes com atualização manual e automática (intervalo de 10 minutos).
-- Atalhos para GitHub, YouTube, VS Code e documentação.
-- Um menu compacto para conhecer GBit Shell e GITML.
-- Bloco de notas salvo localmente neste dispositivo e calculadora de operações básicas.
+Para Linux:
 
-A gravação de tela e o botão Privacidade foram removidos conforme o escopo solicitado. Modo privado real, favoritos/histórico gerenciados, downloads, sincronização, atualizações automáticas, testes de segurança e instaladores assinados não fazem parte deste protótipo.
+```bash
+npm run dist:linux
+```
 
-## Arquitetura
+Para macOS:
 
-- `src/main.js`: janela, abas Chromium e acesso ao feed Google News.
-- `src/preload.js`: ponte IPC restrita para a interface.
-- `src/index.html`: interface, estilos e lógica da nova guia, controles e ferramentas locais. `src/styles.css` e `src/renderer.js` são arquivos herdados; não são carregados pela interface atual.
+```bash
+npm run dist:mac
+```
 
+Depois de instalado, o usuário poderá abrir o GBit Browser pelo atalho criado no sistema operacional.
 
-## Correções de navegação
+## ☁️ Publicação na Vercel
 
-O processo principal abre diretamente `src/index.html`; ele não tenta carregar `src/home.html`, que não existe neste projeto. As páginas externas são abas `WebContentsView` do Chromium, separadas da interface do navegador. Isso evita a tag `<webview>` e iframes, melhora a compatibilidade com sites modernos e permite que o conteúdo ocupe toda a área abaixo da barra de navegação. A busca usa resultados do Google em português e os atalhos de vídeo apontam para o YouTube oficial. O User-Agent não anuncia Electron, e a aplicação impede abrir duas instâncias simultâneas com o mesmo perfil.
+A versão Web Edition está localizada em:
 
-No Windows, feche qualquer janela antiga do GBit Browser antes de testar esta versão, para liberar os arquivos de cache que ela possa ter deixado abertos. O aviso `Unable to create cache` / `Acesso negado` é do cache local do Chromium; se o navegador abrir e as páginas carregarem, esse aviso isolado não indica falha no projeto. Não apague a pasta de dados do aplicativo como tentativa inicial.
+```text
+web/
+```
 
-Após extrair, rode `npm install` e `npm start` para testar esta versão.
+O projeto possui configuração `vercel.json` com a pasta de saída `web`.
+
+Para publicar:
+
+1. Entre na Vercel.
+2. Importe o repositório `Gislaine-web3/gbit-browser-google`.
+3. Selecione a branch `main`.
+4. Utilize a raiz do repositório.
+5. Configure o projeto como aplicação estática, sem comando de build.
+6. Utilize `web` como diretório de saída.
+
+## 📁 Estrutura do projeto
+
+```text
+gbit-browser-google/
+├── backup-original/
+├── shared/
+│   └── tv.js
+├── src/
+│   ├── index.html
+│   ├── main.js
+│   ├── preload.js
+│   └── tv.js
+├── web/
+│   ├── index.html
+│   ├── style.css
+│   └── tv.js
+├── package.json
+├── package-lock.json
+├── vercel.json
+├── README.md
+└── LICENSE
+```
+
+## 🔐 Segurança e privacidade
+
+O navegador utiliza isolamento de contexto e integração restrita entre a interface e o processo principal do Electron.
+
+As informações locais, como favoritos e notas, são armazenadas no dispositivo.
+
+Não utilize playlists, credenciais ou conteúdos sem autorização.
+
+## 🗺️ Próximas evoluções
+
+- Atualização aprimorada de notícias em tempo real.
+- Melhorias na experiência de navegação.
+- Expansão da central de TV Online.
+- Novos recursos de produtividade.
+- Melhorias de distribuição e atualização do Desktop.
+
+## 📄 Licença
+
+Distribuído sob a licença MIT. Consulte o arquivo `LICENSE`.
+
+---
+
+<p align="center">
+  <strong>GBit Browser</strong><br>
+  Desenvolvido por Gislaine Cristina Lopes Fernandes.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Gislaine-web3">GitHub</a> ·
+  <a href="http
