@@ -204,3 +204,5 @@ Distribuído sob a licença MIT. Consulte o arquivo `LICENSE`.
   <a href="https://github.com/Gislaine-web3/gbit-browser-google">Repositório do projeto</a> ·
   <a href="https://gbit-browser-google-src.vercel.app/">Versão Web</a>
 </p>
+
+. mit gislainelophes@gmail.com
