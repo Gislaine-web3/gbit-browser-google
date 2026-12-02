@@ -621,7 +621,7 @@
           <div class="tv-now" id="tvNowPlaying">Selecione um canal para começar</div><div class="tv-status" id="tvStatus">Importe uma playlist ou cole um link M3U8.</div>
           <div class="tv-controls"><label class="tv-action primary tv-file-label">＋ Arquivo M3U<input id="tvFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain"></label><input id="tvPlaylistUrl" type="url" placeholder="URL da playlist M3U"><button class="tv-action" id="tvLoadUrl">Carregar URL</button><button class="tv-action" id="tvFullscreen">Tela cheia</button></div>
           <div class="tv-controls"><input id="tvDirectUrl" type="url" placeholder="Link direto de transmissão .m3u8"><button class="tv-action primary" id="tvDirectPlay">Reproduzir link</button></div>
-          <small style="color:#8196b3;line-height:1.6">Use playlists e transmissões que você tenha autorização para acessar. URLs remotas podem exigir suporte a CORS.</small>
+          <small style="color:#8196b3;line-height:1.6">Use playlists e transmissões que você tenha autorização para acessar. Se a origem bloquear CORS, a playlist precisa ser carregada por um proxy/backend autorizado.</small>
         </section>
         <aside class="tv-panel"><div class="tv-side-head"><h3>Canais</h3><small><span id="tvChannelCount">0</span> canais</small></div><input id="tvSearch" class="tv-controls" style="width:100%;background:#0a1425;border:1px solid #30435f;border-radius:9px;color:#eef5ff;padding:10px;margin-bottom:10px" placeholder="Buscar canal ou categoria"><div class="tv-channel-list" id="tvChannels"><div class="tv-empty">Sua lista de canais aparecerá aqui depois que você importar uma playlist.</div></div><button class="tv-action" id="tvClear" style="margin-top:10px">Limpar playlist</button></aside>
       </div>
@@ -804,7 +804,7 @@
         <div class="home">
           <div class="g-hero">
             <div class="g-logo">
-              <b>G</b><b>B</b><b>i</b><b>t</b><b>B</b><b>r</b><span>Browser</span>
+              <b>G</b><b>B</b><b>i</b><b>t</b><b>B</b><span>Browser</span>
             </div>
 
             <form class="g-search" onsubmit="event.preventDefault();runSearch(document.getElementById('homeQ').value)">
@@ -871,6 +871,16 @@
 
     function openDest(dest) {
       if (!dest) return;
+
+      // Na versão Web hospedada na Vercel, não existe a API nativa do Electron.
+      // Abra o site em uma aba real para evitar guias internas vazias.
+      if (!window.gbitBrowser?.openNativeTab) {
+        const target = dest.externalUrl || dest.frameUrl;
+        const opened = window.open(target, '_blank', 'noopener,noreferrer');
+        if (!opened) window.location.assign(target);
+        return null;
+      }
+
       const id = ++tabCounter;
       const entry = { title: dest.title, frameUrl: dest.frameUrl, externalUrl: dest.externalUrl };
       const tab = {
@@ -906,6 +916,14 @@
       if (!val) return;
       const dest = parseDestination(val);
       if (!dest) return;
+
+      // Fallback da edição Web: abre a pesquisa/site fora do app.
+      if (!window.gbitBrowser?.navigateNativeTab) {
+        const target = dest.externalUrl || dest.frameUrl;
+        const opened = window.open(target, '_blank', 'noopener,noreferrer');
+        if (!opened) window.location.assign(target);
+        return;
+      }
 
       const t = tabs.find(x => x.id === activeId);
       if (t && !t.isHome) {
