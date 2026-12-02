@@ -580,11 +580,7 @@
     <div class="tabs" id="tabs"></div>
     <button class="newtab" title="Nova guia" onclick="newTab()">+</button>
     <span class="brand-badge">GBit Browser</span>
-    <script type="text/javascript">
-    aclib.runAutoTag({
-        zoneId: 'szighpsdps',
-    });
-</script>
+   
   </header>
 
   <div class="toolbar">
@@ -849,11 +845,6 @@
             <button class="btn-sec" onclick="loadHomeData()">Atualizar</button>
           </div>
           <div class="news-grid" id="newsGrid"></div>
-          <script type="text/javascript">
-    aclib.runAutoTag({
-        zoneId: 'szighpsdps',
-    });
-</script>
         </div>
       `;
     }
@@ -1154,7 +1145,7 @@
         if (wEl) wEl.textContent = '☀️ ' + d.current.temperature_2m + '°C';
       } catch (_) {}
 
-      renderNewsCards(fallbackNews);
+      
 
       try {
         const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419'));
@@ -1202,6 +1193,12 @@
     requestAnimationFrame(updateNativeContentBounds);
     setInterval(updateClock, 1000);
     createHomeTab();
+
   </script>
+  <script type="text/javascript">
+    aclib.runAutoTag({
+        zoneId: 'szighpsdps',
+    });
+</script>
 </body>
 </html>    
