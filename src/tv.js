@@ -58,7 +58,6 @@
     if(!/^https?:\/\//i.test(url))return setStatus('Use um endereço HTTP ou HTTPS.','error');
     try{setStatus('Carregando playlist…');const res=await fetch(url);if(!res.ok)throw new Error(`HTTP ${res.status}`);const text=await res.text();if(/#EXTM3U/i.test(text)){addPlaylist(text,url);return;}addPlaylist(`#EXTM3U\n#EXTINF:-1,Stream M3U8\n${url}`,'link M3U8');}
     catch(err){setStatus('Não foi possível buscar a playlist. O servidor pode bloquear CORS. Baixe o arquivo e importe pelo botão “Arquivo M3U”.','error');}
-    <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
   }
   $('tvFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;addPlaylist(await file.text(),file.name);e.target.value='';});
   $('tvLoadUrl')?.addEventListener('click',loadUrl);
