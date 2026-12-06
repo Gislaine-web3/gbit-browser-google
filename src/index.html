@@ -1012,24 +1012,176 @@
       return id;
     }
 
+    // Mecanismo Google Programmable Search (CX) configurado no projeto.
+    const GBIT_GOOGLE_CX = 'd0b7d6c0240b94f54';
+    let gbitCSEPromise = null;
+
+    function loadGoogleCSE() {
+      const existingApi = window.google?.search?.cse?.element;
+      if (existingApi && typeof existingApi.render === 'function') return Promise.resolve(existingApi);
+      if (gbitCSEPromise) return gbitCSEPromise;
+
+      window.__gcse = window.__gcse || {};
+      window.__gcse.parsetags = 'explicit';
+      gbitCSEPromise = new Promise((resolve, reject) => {
+        let script = document.querySelector('script[data-gbit-cse="true"]');
+        let settled = false;
+        const timeoutId = setTimeout(() => finish(new Error('O Google demorou para carregar. Confira o ID CX e sua conexão.')), 15000);
+        function finish(error, api) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          if (error) {
+            gbitCSEPromise = null;
+            reject(error);
+          } else resolve(api);
+        }
+        const checkAPI = () => {
+          const api = window.google?.search?.cse?.element;
+          if (api && typeof api.render === 'function' && typeof api.getElement === 'function') {
+            finish(null, api);
+            return true;
+          }
+          return false;
+        };
+        if (!script) {
+          script = document.createElement('script');
+          script.async = true;
+          script.dataset.gbitCse = 'true';
+          script.src = 'https://cse.google.com/cse.js?cx=' + encodeURIComponent(GBIT_GOOGLE_CX);
+          script.onerror = () => finish(new Error('Não foi possível carregar a pesquisa do Google.'));
+          document.head.appendChild(script);
+        }
+        const poll = () => {
+          if (checkAPI()) return;
+          setTimeout(poll, 120);
+        };
+        script.addEventListener('load', poll, { once: true });
+        poll();
+      });
+      return gbitCSEPromise;
+    }
+
     function googleSearchUrl(query) {
       return 'https://www.google.com/search?hl=pt-BR&q=' + encodeURIComponent(String(query || '').trim());
     }
 
-    function openGoogleResults(query) {
-      const q = String(query || '').trim();
+    function youtubeSearchUrl(query) {
+      return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(query || '').trim());
+    }
+
+    function openGoogleResults(query, mode = 'google') {
+      const q = String(query || '').trim() || (mode === 'youtube' ? 'vídeos em destaque Brasil' : '');
       if (!q) return;
-      const url = googleSearchUrl(q);
-      // Abre os resultados reais no Google oficial. Evita o componente CSE
-      // incorporado, que podia falhar com erro startsWith em alguns navegadores.
-      return openDest({ title: q, frameUrl: url, externalUrl: url });
+      const id = ++tabCounter;
+      const elementId = 'gbit-cse-' + id;
+      const gname = 'gbit_search_' + id;
+      const searchQuery = mode === 'youtube' ? 'site:youtube.com/watch ' + q : q;
+      const officialUrl = mode === 'youtube' ? youtubeSearchUrl(q) : googleSearchUrl(q);
+      const title = mode === 'youtube' ? 'YouTube: ' + q : q;
+
+      tabs.push({
+        id,
+        title,
+        isHome: false,
+        isGbitSearch: true,
+        currentUrl: officialUrl,
+        history: [{ title, externalUrl: officialUrl }],
+        hIdx: 0
+      });
+
+      const view = document.createElement('div');
+      view.className = 'view';
+      view.id = 'view-' + id;
+      view.innerHTML = `
+        <section class="search-view">
+          <h2>${mode === 'youtube' ? 'Vídeos do YouTube' : 'Pesquisa Google'}</h2>
+          <p class="search-query-label">${escapeHtml(q)}</p>
+          <a class="search-fallback-link" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">
+            ${mode === 'youtube' ? 'Abrir resultados oficiais no YouTube ↗' : 'Abrir resultados oficiais no Google ↗'}
+          </a>
+          <div class="gbit-youtube-player" id="gbit-player-${id}"></div>
+          <div class="gbit-search-results" id="${elementId}"></div>
+        </section>
+      `;
+      document.getElementById('content').appendChild(view);
+      renderTabs();
+      activateTab(id);
+
+      const resultsNode = document.getElementById(elementId);
+      resultsNode.addEventListener('click', event => {
+        // O CSE usa uma âncora dentro de componentes internos e pode trocar
+        // o destino por um redirecionador do Google. Examine o caminho completo.
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const link = path.find(node => node?.tagName === 'A' && (node.href || node.getAttribute?.('href')))
+          || event.target.closest?.('a');
+        if (!link) return;
+        const candidates = [link.href, link.getAttribute?.('data-cturl')];
+        let videoId = '';
+        for (const candidate of candidates) {
+          if (!candidate) continue;
+          const directMatch = String(candidate).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          if (directMatch) { videoId = directMatch[1]; break; }
+          try {
+            const redirect = new URL(candidate, window.location.href);
+            for (const key of ['q', 'url', 'u']) {
+              const target = redirect.searchParams.get(key) || '';
+              const targetMatch = target.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+              if (targetMatch) { videoId = targetMatch[1]; break; }
+            }
+          } catch (_) {}
+          if (videoId) break;
+        }
+        if (!videoId) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        const player = document.getElementById('gbit-player-' + id);
+        player.style.display = 'block';
+        player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="Vídeo do YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+        player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, true);
+
+      loadGoogleCSE()
+        .then(api => new Promise((resolve, reject) => {
+          try {
+            // Passa o nó real, não um ID textual, para evitar erro de resolução
+            // do elemento em abas criadas dinamicamente.
+            api.render({ div: resultsNode, tag: 'searchresults-only', gname });
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          const waitForElement = (attempt = 0) => {
+            const searchElement = api.getElement(gname);
+            if (searchElement && typeof searchElement.execute === 'function') {
+              resolve(searchElement);
+              return;
+            }
+            if (attempt >= 40) {
+              reject(new Error('O Google não registrou a área de resultados. Confira o ID CX e a configuração do mecanismo.'));
+              return;
+            }
+            setTimeout(() => waitForElement(attempt + 1), 150);
+          };
+          waitForElement();
+        }))
+        .then(searchElement => searchElement.execute(searchQuery))
+        .catch(error => {
+          const container = document.getElementById(elementId);
+          if (container) {
+            container.innerHTML = `<p class="search-error">${escapeHtml(error?.message || 'Não foi possível carregar os resultados nesta guia.')}</p><p>Use o link oficial acima como alternativa.</p>`;
+          }
+        });
+
+      return id;
     }
 
     function runSearch(q) {
       const input = String(q || '').trim();
       if (!input) return;
 
-      // Aceita comandos como "youtube gatos" e os envia à busca oficial do YouTube.
+      // Aceita comandos como "youtube gatos" e mostra vídeos dentro de uma aba GBit.
       const youtubeCommand = input.match(/^(?:youtube|yt)\s+(.+)$/i);
       if (youtubeCommand) {
         openYoutubeSearch(youtubeCommand[1]);
@@ -1049,17 +1201,7 @@
     }
 
     function openYoutubeSearch(query = '') {
-      const q = String(query || '').trim();
-      const url = q
-        ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q)
-        : 'https://www.youtube.com/';
-
-      // Em Electron usa a aba nativa; no Vercel abre o YouTube real em nova aba.
-      if (typeof window.gbitBrowser?.openNativeTab === 'function') {
-        return openDest({ title: 'YouTube', frameUrl: url, externalUrl: url });
-      }
-      window.open(url, '_blank', 'noopener,noreferrer');
-      return null;
+      return openGoogleResults(query, 'youtube');
     }
 
     function navigateAddr() {

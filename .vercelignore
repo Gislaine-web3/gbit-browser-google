@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+backup-original
+*.exe
+*.blockmap
+*.zip

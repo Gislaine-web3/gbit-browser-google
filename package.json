@@ -1,5 +1,5 @@
 {
-  "name": "gbit-browser",
+  "name": "gbit-browser-google",
   "version": "0.4.0",
   "description": "Navegador desktop e web com central de TV online M3U/M3U8",
   "main": "src/main.js",
